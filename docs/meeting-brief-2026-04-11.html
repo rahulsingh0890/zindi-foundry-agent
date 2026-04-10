@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zindi Foundry Agent — Research Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --text-primary: #37352f;
+    --text-secondary: #787774;
+    --text-tertiary: #b4b4b0;
+    --bg-page: #ffffff;
+    --bg-hover: #f7f6f3;
+    --bg-callout-blue: #e7f3f8;
+    --bg-callout-yellow: #fbf3db;
+    --bg-callout-green: #e8f7e4;
+    --bg-callout-red: #fce4e4;
+    --bg-callout-gray: #f1f1ef;
+    --bg-tag-blue: #d3e5ef;
+    --bg-tag-green: #dbeddb;
+    --bg-tag-orange: #fadec9;
+    --bg-tag-purple: #e8deee;
+    --bg-tag-gray: #e3e2e0;
+    --border: #e9e9e7;
+    --accent-blue: #2383e2;
+    --accent-green: #0f7b6c;
+    --accent-orange: #d9730d;
+    --accent-red: #e03e3e;
+    --accent-purple: #6940a5;
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 4px;
+    --radius-lg: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-primary);
+    background: var(--bg-page);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 96px 120px;
+  }
+
+  @media (max-width: 860px) {
+    .page { padding: 40px 24px 80px; }
+  }
+
+  /* Cover */
+  .cover { margin-bottom: 36px; }
+  .cover-icon { font-size: 72px; line-height: 1; margin-bottom: 12px; }
+  .cover h1 {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .cover-date {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 44px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 28px 0 6px;
+  }
+
+  p { margin: 4px 0 12px; color: var(--text-primary); }
+  p.muted { color: var(--text-secondary); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 36px 0;
+  }
+
+  /* Callout */
+  .callout {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px 14px 12px;
+    border-radius: var(--radius-lg);
+    margin: 14px 0;
+    font-size: 15px;
+  }
+  .callout-blue  { background: var(--bg-callout-blue); }
+  .callout-yellow{ background: var(--bg-callout-yellow); }
+  .callout-green { background: var(--bg-callout-green); }
+  .callout-red   { background: var(--bg-callout-red); }
+  .callout-gray  { background: var(--bg-callout-gray); }
+  .callout-icon  { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .callout-content { flex: 1; line-height: 1.65; }
+  .callout-content strong { font-weight: 600; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .tag-blue   { background: var(--bg-tag-blue);   color: #1a5276; }
+  .tag-green  { background: var(--bg-tag-green);  color: #1a5e1a; }
+  .tag-orange { background: var(--bg-tag-orange); color: #7c4700; }
+  .tag-purple { background: var(--bg-tag-purple); color: #4a2578; }
+  .tag-gray   { background: var(--bg-tag-gray);   color: var(--text-secondary); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 18px;
+    font-size: 14px;
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-hover); }
+
+  /* Stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .stat-card {
+    background: var(--bg-hover);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Pipeline */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 18px 0 22px;
+  }
+  .pipeline-step {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    min-height: 60px;
+  }
+  .pipeline-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 30px;
+    flex-shrink: 0;
+  }
+  .pipeline-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+  .pipeline-connector {
+    width: 2px;
+    flex: 1;
+    min-height: 10px;
+  }
+  .pipeline-card {
+    flex: 1;
+    padding: 6px 0 18px;
+  }
+  .pipeline-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  }
+  .pipeline-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .step-blue   .pipeline-dot { background: #2383e2; }
+  .step-blue   .pipeline-connector { background: #2383e2; opacity: 0.2; }
+  .step-green  .pipeline-dot { background: #0f7b6c; }
+  .step-green  .pipeline-connector { background: #0f7b6c; opacity: 0.2; }
+  .step-orange .pipeline-dot { background: #d9730d; }
+  .step-orange .pipeline-connector { background: #d9730d; opacity: 0.2; }
+  .step-purple .pipeline-dot { background: #6940a5; }
+  .step-purple .pipeline-connector { background: #6940a5; opacity: 0.2; }
+  .step-red    .pipeline-dot { background: #e03e3e; }
+  .step-red    .pipeline-connector { background: #e03e3e; opacity: 0.2; }
+  .step-teal   .pipeline-dot { background: #0b6e99; }
+  .step-teal   .pipeline-connector { background: #0b6e99; opacity: 0.2; }
+
+  /* Workflow (current process) */
+  .workflow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 18px 0 22px;
+  }
+  .workflow-step {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    min-height: 52px;
+  }
+  .wf-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 30px;
+    flex-shrink: 0;
+  }
+  .wf-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .wf-connector {
+    width: 2px;
+    flex: 1;
+    min-height: 8px;
+    background: var(--border);
+  }
+  .wf-card {
+    flex: 1;
+    padding: 4px 0 16px;
+  }
+  .wf-card .wf-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+  .wf-card .wf-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .wf-normal .wf-dot { background: var(--bg-callout-gray); color: var(--text-secondary); }
+  .wf-pain  .wf-dot { background: #fff0e6; color: #c4690d; border: 1.5px dashed #e9a87c; }
+
+  /* Questions */
+  .question-list {
+    list-style: none;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .question-list li {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    align-items: flex-start;
+    transition: box-shadow 0.12s;
+  }
+  .question-list li:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .q-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    min-width: 22px;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .q-body {}
+  .q-title { font-weight: 600; margin-bottom: 3px; }
+  .q-detail { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* Bold, code, links */
+  strong { font-weight: 600; }
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    background: var(--bg-callout-gray);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--text-tertiary);
+    text-underline-offset: 2px;
+  }
+  a:hover { text-decoration-color: var(--text-primary); }
+
+  /* Toggle */
+  .toggle {
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .toggle summary {
+    padding: 11px 14px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+  .toggle summary:hover { background: var(--bg-hover); }
+  .toggle summary::before {
+    content: "▶";
+    font-size: 9px;
+    color: var(--text-tertiary);
+    transition: transform 0.15s;
+    width: 14px;
+    flex-shrink: 0;
+  }
+  .toggle[open] summary::before { transform: rotate(90deg); }
+  .toggle-content {
+    padding: 4px 14px 14px 36px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .toggle-content li { margin-bottom: 4px; }
+
+  /* File tree */
+  .filetree {
+    background: var(--bg-callout-gray);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .ft-row { display: flex; align-items: baseline; gap: 0; }
+  .ft-dir  { color: #2383e2; font-weight: 600; }
+  .ft-file { color: var(--text-primary); min-width: 180px; }
+  .ft-comment { color: var(--text-tertiary); font-size: 12px; padding-left: 12px; }
+  .ft-indent  { display: inline-block; width: 20px; flex-shrink: 0; }
+  .ft-indent2 { display: inline-block; width: 40px; flex-shrink: 0; }
+
+  /* Chat mockup */
+  .chat {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin: 0 0 20px;
+    font-size: 14px;
+  }
+  .chat-human, .chat-ai {
+    padding: 12px 16px;
+    line-height: 1.65;
+  }
+  .chat-human {
+    background: var(--bg-hover);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .chat-ai {
+    background: white;
+    border-bottom: 1px solid var(--border);
+  }
+  .chat-ai:last-child { border-bottom: none; }
+  .chat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+    min-width: 110px;
+  }
+
+  @media print { .page { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="cover-icon">🌍</div>
+    <h1>Zindi Foundry Agent</h1>
+    <p style="font-size: 17px; color: var(--text-secondary); margin-top: 2px;">Research notes — what I found and how I'm thinking about it</p>
+    <div class="cover-date">2026-04-11</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- What I did -->
+  <p>Reviewed 20 competitions on zindi.africa and went through the raw data and briefs for 3 sponsors — Rhea, TAHMO, and Farm to Feed. All 3 briefs became live competitions, so I could compare the starting point to what actually shipped. This is focused on CSV-based classification and regression competitions for v1 — image, text, and audio competitions come later.</p>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--accent-blue);">20</div>
+      <div class="stat-label">Competitions analyzed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--accent-green);">3</div>
+      <div class="stat-label">Sponsor briefs reviewed</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- How a competition gets made today -->
+  <h2>How a competition gets made today</h2>
+  <p class="muted">As best I can reconstruct from the briefs and live competitions. A few of these steps are questions I still need to verify.</p>
+
+  <div class="workflow">
+    <div class="workflow-step wf-normal">
+      <div class="wf-line"><div class="wf-dot">1</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Brief received</div><div class="wf-label">PDF, DOCX, email, or just a call</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">2</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Scoping</div><div class="wf-label">Who does this? How much back-and-forth with the sponsor?</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">3</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Data collection</div><div class="wf-label">Receive data from sponsor, sometimes in multiple batches</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">4</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Data cleaning</div><div class="wf-label">Manual — fix quality issues, check for PII, standardize formats</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">5</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Train/test split + SampleSubmission</div><div class="wf-label">Gets tricky with multi-target or mixed-metric competitions</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">6</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Write description + rules</div><div class="wf-label">Copy-paste from a previous competition, edit to fit</div></div>
+    </div>
+    <div class="workflow-step wf-pain">
+      <div class="wf-line"><div class="wf-dot">7</div><div class="wf-connector"></div></div>
+      <div class="wf-card"><div class="wf-title">Starter notebook</div><div class="wf-label">Written from scratch every time</div></div>
+    </div>
+    <div class="workflow-step wf-normal">
+      <div class="wf-line"><div class="wf-dot">8</div><div class="wf-connector" style="opacity:0"></div></div>
+      <div class="wf-card"><div class="wf-title">QA + upload</div><div class="wf-label">Admin interface</div></div>
+    </div>
+  </div>
+
+  <div class="callout callout-yellow">
+    <div class="callout-icon">💬</div>
+    <div class="callout-content">The dashed boxes are where I see the most variation and the most manual effort. These are also where mistakes tend to slip through.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- What I found across 20 competitions -->
+  <h2>What I found across 20 competitions</h2>
+
+  <h3>Same structure, wildly inconsistent execution</h3>
+  <p>Every competition has the same core shape — Train.csv, Test.csv, SampleSubmission.csv, rules, variable definitions. But how each one is done varies competition to competition.</p>
+
+  <table>
+    <thead><tr><th>What</th><th>The variation</th></tr></thead>
+    <tbody>
+      <tr><td>Variable definitions</td><td>Sometimes CSV, sometimes PDF, sometimes DOCX, sometimes missing entirely</td></tr>
+      <tr><td>Starter notebooks</td><td>10+ different file naming patterns across competitions</td></tr>
+      <tr><td>Data descriptions</td><td>Some are thorough, some are a single sentence</td></tr>
+      <tr><td>Rules text</td><td>Copy-pasted with minor errors and inconsistencies — 90%+ is identical across all 20</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The three sponsor briefs</h3>
+
+  <table>
+    <thead><tr><th>Sponsor</th><th>What they gave us</th><th>What it became</th><th>Participants</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Rhea</strong></td>
+        <td>Defined challenge + raw data</td>
+        <td><a href="https://zindi.africa/competitions/rhea-soil-nutrient-prediction-challenge">Soil Nutrient Prediction</a> <span class="tag tag-gray">Completed</span></td>
+        <td>616</td>
+      </tr>
+      <tr>
+        <td><strong>TAHMO</strong></td>
+        <td>Detailed technical brief + 40 station files</td>
+        <td><a href="https://zindi.africa/competitions/tahmo-incoming-solar-radiation-prediction-challenge">Solar Radiation Prediction</a> <span class="tag tag-blue">Live</span></td>
+        <td>513</td>
+      </tr>
+      <tr>
+        <td><strong>Farm to Feed</strong></td>
+        <td>Vague 2-page brief, no data, "can we have a conversation?"</td>
+        <td><a href="https://zindi.africa/competitions/farm-to-feed-shopping-basket-recommendation-challenge">Shopping Basket Recommendation</a> <span class="tag tag-gray">Completed</span></td>
+        <td>749</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-yellow">
+    <div class="callout-icon">🔍</div>
+    <div class="callout-content">
+      <strong>Farm to Feed is the most interesting case.</strong> Their brief talked about forecasting, perishability routing, and computer vision grading of produce. The actual competition was a shopping basket recommender — a completely different domain. Someone on the team made that creative leap. The agent should help with this, or at least flag it explicitly.
+    </div>
+  </div>
+
+  <h3>Competitions are getting more complex</h3>
+  <p>All 3 used multi-metric or multi-target evaluation. This makes the SampleSubmission.csv format tricky to get right and easy to get wrong.</p>
+
+  <table>
+    <thead><tr><th>Competition</th><th>Metric</th><th>Submission format</th><th>Pub/Priv split</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Rhea</strong></td>
+        <td>Weighted RMSE across 13 nutrients</td>
+        <td>ID + 13 <code>Target_</code> columns</td>
+        <td><span class="tag tag-purple">20/80</span></td>
+      </tr>
+      <tr>
+        <td><strong>TAHMO</strong></td>
+        <td>MBE 70% + RMSE 30%</td>
+        <td>ID + TargetMBE + TargetRMSE (same values submitted twice)</td>
+        <td><span class="tag tag-orange">50/50</span></td>
+      </tr>
+      <tr>
+        <td><strong>Farm to Feed</strong></td>
+        <td>AUC 50% + MAE 50%</td>
+        <td>ID + 4 targets (probability + quantity, 1-week + 2-week)</td>
+        <td><span class="tag tag-purple">20/80</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Data quality issues in the raw data</h3>
+  <div class="callout callout-red">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-content">The iSDA soil metadata file (provided by Rhea) has <strong>latitude and longitude descriptions literally swapped</strong>. This kind of issue should be caught before it reaches participants.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- The Proposal: 6 Skills -->
+  <h2>The Proposal: 6 Skills</h2>
+  <p>The idea is to build the agent as 6 modular Claude Code skills. A competition designer invokes each one as needed — they don't have to run all of them, and they can run them in any order. State is tracked in a <code>zindi-project.yaml</code> file.</p>
+
+  <div class="pipeline">
+    <div class="pipeline-step step-blue">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">1</div>
+        <div class="pipeline-connector"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-ingest</h4>
+        <p>Understand the data, assess fitness, scope the challenge</p>
+      </div>
+    </div>
+    <div class="pipeline-step step-green">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">2</div>
+        <div class="pipeline-connector"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-clean</h4>
+        <p>Clean the data, fix quality issues, handle PII</p>
+      </div>
+    </div>
+    <div class="pipeline-step step-orange">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">3</div>
+        <div class="pipeline-connector"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-split</h4>
+        <p>Create train/test splits, generate SampleSubmission.csv</p>
+      </div>
+    </div>
+    <div class="pipeline-step step-purple">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">4</div>
+        <div class="pipeline-connector"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-brief</h4>
+        <p>Write competition description, rules, variable definitions</p>
+      </div>
+    </div>
+    <div class="pipeline-step step-teal">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">5</div>
+        <div class="pipeline-connector"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-notebook</h4>
+        <p>Generate starter notebook with baseline model</p>
+      </div>
+    </div>
+    <div class="pipeline-step step-red">
+      <div class="pipeline-line">
+        <div class="pipeline-dot">6</div>
+        <div class="pipeline-connector" style="opacity:0"></div>
+      </div>
+      <div class="pipeline-card">
+        <h4>/zindi-review</h4>
+        <p>Final quality check before upload</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>What a skill looks like</h3>
+  <p>Each skill is a folder with two things: a markdown file Claude reads as instructions, and a set of Python scripts for the parts that need to be deterministic.</p>
+
+  <div class="filetree">
+    <div class="ft-row"><span class="ft-dir">skills/zindi-ingest/</span></div>
+    <div class="ft-row"><span class="ft-indent"></span><span class="ft-file">SKILL.md</span><span class="ft-comment">instructions Claude follows step by step</span></div>
+    <div class="ft-row"><span class="ft-indent"></span><span class="ft-dir">references/</span></div>
+    <div class="ft-row"><span class="ft-indent2"></span><span class="ft-file">brief_parser.py</span><span class="ft-comment">reads PDF and DOCX briefs, extracts text</span></div>
+    <div class="ft-row"><span class="ft-indent2"></span><span class="ft-file">profiler.py</span><span class="ft-comment">analyzes CSV structure, detects types, flags issues</span></div>
+  </div>
+
+  <p>When the designer types <code>/zindi-ingest</code>, Claude reads <code>SKILL.md</code> and follows it — running the scripts, reasoning about the data, and asking the designer questions until it has everything it needs to fill in <code>zindi-project.yaml</code>.</p>
+
+  <p class="muted" style="margin-bottom: 6px;">Example interaction using the Rhea brief:</p>
+  <div class="chat">
+    <div class="chat-human"><span class="chat-label">Designer</span><code>/zindi-ingest</code></div>
+    <div class="chat-ai">
+      <span class="chat-label">Foundry Agent</span>
+      Found 2 data files:<br>
+      &nbsp;&nbsp;<code>Rhea_soil_nutrients.csv</code> — 1,143 rows, 17 columns<br>
+      &nbsp;&nbsp;<code>iSDA_soil_data.csv</code> — 49,224 rows, 24 columns<br><br>
+      Read brief: <code>Rhea_brief.pdf</code><br><br>
+      This looks like a <strong>multi-target regression</strong> challenge — predict 13 soil nutrient levels from sensor readings. The iSDA file appears to be an external reference dataset.<br><br>
+      ⚠️ Data issue: <code>iSDA_soil_metadata.csv</code> has latitude and longitude descriptions swapped.<br><br>
+      Does this framing look right? Any nutrients to exclude from the targets?
+    </div>
+    <div class="chat-human"><span class="chat-label">Designer</span>Yes — keep all 13. Flag the metadata issue for the data description.</div>
+    <div class="chat-ai"><span class="chat-label">Foundry Agent</span>Got it. Writing decisions to <code>zindi-project.yaml</code> — ready for <code>/zindi-clean</code>.</div>
+  </div>
+
+  <details class="toggle">
+    <summary>What the designer gets at the end</summary>
+    <div class="toggle-content">
+      <ul>
+        <li><code>Train.csv</code>, <code>Test.csv</code>, <code>SampleSubmission.csv</code> — always these names, always this format</li>
+        <li><code>VariableDefinitions.csv</code> — standardized data dictionary, always CSV</li>
+        <li><code>CompetitionBrief.md</code> — full Info tab content, ready to paste</li>
+        <li><code>StarterNotebook.ipynb</code> — baseline notebook for participants</li>
+        <li><code>test_answers.csv</code> — ground truth for server-side scoring (private)</li>
+        <li><code>review_report.md</code> — quality check results</li>
+      </ul>
+    </div>
+  </details>
+
+  <hr class="divider">
+
+  <!-- Open Questions -->
+  <h2>Open questions for the team</h2>
+  <p class="muted">Five things I need input on before going further.</p>
+
+  <ul class="question-list">
+    <li>
+      <div class="q-num">Q1</div>
+      <div class="q-body">
+        <div class="q-title">How does a competition actually get made today?</div>
+        <div class="q-detail">Walk me through the steps from brief to upload. I have a guess (the workflow above) but I want to hear how it actually works — who does what, where the back-and-forth happens, how long it takes.</div>
+      </div>
+    </li>
+    <li>
+      <div class="q-num">Q2</div>
+      <div class="q-body">
+        <div class="q-title">Who scopes the challenge when the brief is vague?</div>
+        <div class="q-detail">Farm to Feed came in with "can we have a conversation?" and ended up as a shopping basket recommender. That's a big creative and technical leap. Who makes that call today, and how much should the agent help with it versus just flagging it for a human?</div>
+      </div>
+    </li>
+    <li>
+      <div class="q-num">Q3</div>
+      <div class="q-body">
+        <div class="q-title">How is scoring and the public/private split configured on the platform?</div>
+        <div class="q-detail">When you upload a competition, how do you set the evaluation metric and the public/private split? Is it a form, a config file, an API? I saw 20/80, 50/50, and 30/70 across the three competitions — is that a conscious choice per competition or a default?</div>
+      </div>
+    </li>
+    <li>
+      <div class="q-num">Q4</div>
+      <div class="q-body">
+        <div class="q-title">What are the immutable rules?</div>
+        <div class="q-detail">About 90% of the rules text looks identical across all 20 competitions. Which parts truly never change? Knowing this lets the agent auto-generate almost everything and only ask about the parts that vary.</div>
+      </div>
+    </li>
+    <li>
+      <div class="q-num">Q5</div>
+      <div class="q-body">
+        <div class="q-title">What's the right v1 scope?</div>
+        <div class="q-detail">All three sample competitions are tabular ML — regression, classification, time-series. LLM, CV, and agentic competitions are a different beast. Does it make sense to build for tabular ML first and expand later, or is there a competition type I should prioritize?</div>
+      </div>
+    </li>
+  </ul>
+
+</div>
+</body>
+</html>
